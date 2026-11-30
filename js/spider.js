@@ -19,10 +19,10 @@
  const sc=document.createElement('canvas');sc.width=sc.height=128;const g=sc.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(4,18,70,.5)');gr.addColorStop(1,'rgba(4,18,70,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const sh=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.position.set(.5,-.6,-.7);sp.add(sh);
  /* --- kaki (8) dengan IK 2 ruas --- */
- const HY=[.55,.2,-.15,-.5],FX=[2.3,2.8,2.8,2.4],FY=[2,.9,-.7,-2],L1=1.35,L2=1.6,YU=new V3(0,1,0);
+ const HY=[.55,.2,-.15,-.5],FX=[2.3,2.8,2.8,2.4],FY=[2,.9,-.7,-2],L1=1.35,L2=1.6,YU=new V(0,1,0);
  const cyl=(a,b)=>{const m=new T.Mesh(new T.CylinderGeometry(a,b,1,8),ml);bd.add(m);return m};
- const legs=[];[-1,1].forEach(s=>{for(let i=0;i<4;i++)legs.push({s,i,h:new V3(s*.34,HY[i],.06),u:cyl(.05,.085),l:cyl(.012,.055),k:ball(.07,ml,1,1,1,0,0,0),ph:((i+(s>0?1:0))%2)*PI})});
- const t1=new V3(),t2=new V3(),t3=new V3(),K=new V3(),F=new V3();
+ const legs=[];[-1,1].forEach(s=>{for(let i=0;i<4;i++)legs.push({s,i,h:new V(s*.34,HY[i],.06),u:cyl(.05,.085),l:cyl(.012,.055),k:ball(.07,ml,1,1,1,0,0,0),ph:((i+(s>0?1:0))%2)*PI})});
+ const t1=new V(),t2=new V(),t3=new V(),K=new V(),F=new V();
  const seg=(m,a,b)=>{t1.subVectors(b,a);const L=t1.length()||1;m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(YU,t1.divideScalar(L));m.scale.set(1,L,1)};
  function pose(ph,amp){legs.forEach(l=>{const φ=ph+l.ph,sy=Math.sin(φ),cy=Math.cos(φ);
   F.set(l.s*FX[l.i],FY[l.i]-.9*amp*cy,-.32+Math.max(0,sy)*.7*amp);
