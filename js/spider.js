@@ -1,10 +1,23 @@
+%%html
+<div style="background: #050510; width: 100%; height: 500px; position: relative; overflow: hidden;">
+  <canvas id="bg" style="width: 100%; height: 100%; display: block;"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
 /* Latar hidup: laba-laba 3D (Three.js) berjalan mengikuti scroll.
    Awal menghadap atas (seperti logo Spider-Man) → saat scroll berbalik arah, melempar jaring, lalu berjalan.
    Di ujung atas/bawah, tiap scroll dimulai lagi ia berputar dulu menghadap arah tujuan. */
-(()=>{if(!window.THREE)return;const T=THREE,V=T.Vector3,PI=Math.PI;
- const R=new T.WebGLRenderer({canvas:document.getElementById('bg'),alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
- const S=new T.Scene(),FOV=40,C=new T.PerspectiveCamera(FOV,1,10,5000);let W=innerWidth,H=innerHeight,U=56;
- const resize=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H);C.aspect=W/H;C.position.z=(H/2)/Math.tan(FOV*PI/360);C.updateProjectionMatrix();U=W<700?34:W<1100?46:56};
+(()=>{
+ if(!window.THREE)return;const T=THREE,V3=T.Vector3,PI=Math.PI;
+ const canvas = document.getElementById('bg');
+ const R=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+ const S=new T.Scene(),FOV=40,C=new T.PerspectiveCamera(FOV,1,10,5000);let W=canvas.clientWidth,H=500,U=56;
+ const resize=()=>{
+  W=canvas.clientWidth;H=500;R.setSize(W,H);C.aspect=W/H;
+  C.position.z=(H/2)/Math.tan(FOV*PI/360);C.updateProjectionMatrix();
+  U=W<700?34:W<1100?46:56;
+ };
  S.add(new T.AmbientLight(0xd6e8ff,.8));const dl=new T.DirectionalLight(0xffffff,1.15);dl.position.set(-300,500,700);S.add(dl);
  const rl=new T.PointLight(0x9fd0ff,1.3,0);rl.position.set(350,-250,350);S.add(rl);
  /* --- tubuh --- */
@@ -44,10 +57,10 @@
  const F0=.14,X=f=>(.5-.30*Math.cos((f-F0)*PI*.9))*W,SL=f=>.30*.9*PI*Math.sin((f-F0)*PI*.9)*W/H;
  const wrap=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
  let y=F0,hd=0,fd=-1,turning=false,wasTurn=false,lock=0,ph=0,act=0,thOp=0,tY=F0*H,shot=null,mxp=0,lt=performance.now();
- addEventListener('pointermove',e=>{mxp=e.clientX/innerWidth-.5});
+ window.addEventListener('pointermove',e=>{mxp=e.clientX/window.innerWidth-.5});
  const ease=t=>1-Math.pow(1-t,3);
  function frame(now){const dt=Math.min((now-lt)/1000,.05);lt=now;
-  const m=document.documentElement.scrollHeight-innerHeight,p=m>0?clamp(scrollY/m,0,1):0,tgt=F0+.76*p,dy=tgt-y,dir=Math.abs(dy)*H>6?Math.sign(dy):0;
+  const m=document.documentElement.scrollHeight-window.innerHeight,p=m>0?clamp(window.scrollY/m,0,1):0,tgt=F0+.76*p,dy=tgt-y,dir=Math.abs(dy)*H>6?Math.sign(dy):0;
   if(dir)fd=dir;
   const s=SL(y),vx=fd>0?s:-s,vy=fd>0?-1:1,phT=Math.atan2(-vx,vy),diff=wrap(phT-hd);let moving=false;
   if(dir&&Math.abs(diff)>.35){turning=true;wasTurn=true;const st=clamp(diff,-7*dt,7*dt);hd+=st;ph+=Math.abs(st)*2.4}
@@ -70,5 +83,6 @@
    if(shot.t>=.35){const u=Math.min(1,(shot.t-.35)/1.7);splat.position.set(shot.end[0],shot.end[1],-.3*U);splat.scale.setScalar(U*(.3+.9*ease(Math.min(1,u*2.2))));splat.rotation.z=hd;spm.opacity=Math.max(0,1-u)*.95}
    if(shot.t>2.2){shot=null;sm.opacity=0;spm.opacity=0}}
   R.render(S,C);requestAnimationFrame(frame)}
- resize();addEventListener('resize',()=>{resize();tY=Math.min(tY,H)});requestAnimationFrame(frame);
+ resize();window.addEventListener('resize',()=>{resize();tY=Math.min(tY,H)});requestAnimationFrame(frame);
 })();
+</script>
